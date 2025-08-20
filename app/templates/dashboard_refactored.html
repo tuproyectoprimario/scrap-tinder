@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Dashboard de Scraping</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/dashboard/favicon.ico">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- JSON Tree Viewer -->
+    <link href="https://cdn.jsdelivr.net/npm/jsoneditor@9.10.4/dist/jsoneditor.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', path='css/dashboard.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+    
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle d-md-none" id="mobile-sidebar-toggle">
+        <i class="bi bi-list"></i>
+    </button>
+    
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="d-md-none">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Resumen General</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h4 class="text-white mb-0">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Dashboard
+                </h4>
+            </div>
+            
+            <ul class="nav flex-column sidebar-nav p-3">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-section="resumen-general">
+                        <i class="bi bi-house"></i>
+                        Resumen General
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="gestion-tareas">
+                        <i class="bi bi-list-task"></i>
+                        Gestión de Tareas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="datos-extraidos">
+                        <i class="bi bi-database"></i>
+                        Datos Extraídos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="analisis">
+                        <i class="bi bi-graph-up"></i>
+                        Análisis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="exportacion">
+                        <i class="bi bi-download"></i>
+                        Exportación
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="configuracion">
+                        <i class="bi bi-gear"></i>
+                        Configuración
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content flex-grow-1">
+            <!-- Top Navigation -->
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="#">
+                        <i class="bi bi-speedometer2 me-2"></i>
+                        {{ title }}
+                    </a>
+                    
+                    <div class="navbar-nav ms-auto">
+                        <div class="nav-item">
+                            <button class="btn btn-outline-light btn-sm" onclick="refreshData()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                                Actualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Refresh Indicator -->
+            <div class="alert alert-info d-none" id="refresh-alert">
+                <div class="d-flex align-items-center">
+                    <div class="spinner-border spinner-border-sm me-2" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    Actualizando datos... Última actualización: <span id="last-update">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- Sección de Resumen General -->
+            <div class="section-content" id="resumen-general">
+                <div class="container-fluid p-4">
+                    <!-- Statistics Cards -->
+                    <div class="row mb-4">
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stat-card">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="stat-number text-primary" id="total-tasks">0</p>
+                                            <p class="stat-label">Total Tareas</p>
+                                        </div>
+                                        <div class="text-primary">
+                                            <i class="bi bi-list-task" style="font-size: 2rem;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stat-card success">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="stat-number text-success" id="completed-tasks">0</p>
+                                            <p class="stat-label">Completadas</p>
+                                        </div>
+                                        <div class="text-success">
+                                            <i class="bi bi-check-circle" style="font-size: 2rem;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stat-card warning">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="stat-number text-warning" id="running-tasks">0</p>
+                                            <p class="stat-label">En Ejecución</p>
+                                        </div>
+                                        <div class="text-warning">
+                                            <i class="bi bi-play-circle" style="font-size: 2rem;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card stat-card info">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="stat-number text-info" id="extracted-items">0</p>
+                                            <p class="stat-label">Datos Extraídos</p>
+                                        </div>
+                                        <div class="text-info">
+                                            <i class="bi bi-database" style="font-size: 2rem;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="row mb-4">
+                        <div class="col-lg-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-pie-chart me-2"></i>
+                                        Estado de Tareas
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="taskStatusChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-graph-up me-2"></i>
+                                        Tareas por Día
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="tasksTimelineChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Section -->
+                    <div class="filter-section">
+                        <h5 class="mb-3">
+                            <i class="bi bi-funnel me-2"></i>
+                            Filtros
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label for="filter-status" class="form-label">Estado</label>
+                                <select class="form-select" id="filter-status">
+                                    <option value="">Todos los estados</option>
+                                    <option value="pending">Pendiente</option>
+                                    <option value="running">En Ejecución</option>
+                                    <option value="completed">Completado</option>
+                                    <option value="failed">Fallido</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filter-date-from" class="form-label">Fecha desde</label>
+                                <input type="date" class="form-control" id="filter-date-from">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filter-date-to" class="form-label">Fecha hasta</label>
+                                <input type="date" class="form-control" id="filter-date-to">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="filter-url" class="form-label">URL</label>
+                                <input type="text" class="form-control" id="filter-url" placeholder="Filtrar por URL">
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <button class="btn btn-primary" onclick="applyFilters()">
+                                    <i class="bi bi-search me-1"></i>
+                                    Aplicar Filtros
+                                </button>
+                                <button class="btn btn-outline-secondary ms-2" onclick="clearFilters()">
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Gestión de Tareas -->
+            <div class="section-content" id="gestion-tareas" style="display: none;">
+                <div class="container-fluid p-4">
+                    <div class="task-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h3 class="mb-1 text-primary">📋 Gestión de Tareas de Scraping</h3>
+                                <p class="mb-0 text-muted">Administra y monitorea todas las tareas de scraping</p>
+                            </div>
+                            <button class="btn btn-nueva-tarea" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                NUEVA TAREA
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card table-container">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="bi bi-list-task me-2"></i>
+                                Tareas Recientes
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="loading" id="tasks-loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Cargando tareas...</span>
+                                </div>
+                                <p class="mt-2">Cargando tareas...</p>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Estado</th>
+                                            <th>URL</th>
+                                            <th>Creada</th>
+                                            <th>Actualizada</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tasks-tbody">
+                                        <!-- Tasks will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <nav aria-label="Paginación de tareas">
+                                <ul class="pagination" id="tasks-pagination">
+                                    <!-- Pagination will be loaded here -->
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Datos Extraídos -->
+            <div class="section-content" id="datos-extraidos" style="display: none;">
+                <div class="container-fluid p-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h4 class="mb-1 text-primary">🗃️ Datos Extraídos</h4>
+                                    <p class="mb-0 text-muted">Visualiza y gestiona los datos extraídos</p>
+                                </div>
+                            </div>
+                            
+                            <div class="loading" id="data-loading">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Cargando datos...</span>
+                                </div>
+                                <p class="mt-2">Cargando datos extraídos...</p>
+                            </div>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Tarea</th>
+                                            <th>URL</th>
+                                            <th>Tipo</th>
+                                            <th>Descripción</th>
+                                            <th>Extraído</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="data-tbody">
+                                        <!-- Data will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <nav aria-label="Paginación de datos">
+                                <ul class="pagination" id="data-pagination">
+                                    <!-- Pagination will be loaded here -->
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Análisis -->
+            <div class="section-content" id="analisis" style="display: none;">
+                <div class="container-fluid p-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h4 class="mb-1 text-primary">📊 Análisis</h4>
+                                    <p class="mb-0 text-muted">Análisis detallado de los datos</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-graph-up me-2"></i>
+                                        Esta sección contendrá análisis avanzados y métricas detalladas.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Exportación -->
+            <div class="section-content" id="exportacion" style="display: none;">
+                <div class="container-fluid p-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h4 class="mb-1 text-primary">📤 Exportación</h4>
+                                    <p class="mb-0 text-muted">Exporta datos en diferentes formatos</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="mb-0">Exportar Tareas</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <button class="btn btn-outline-primary me-2" onclick="exportData('tasks', 'json')">
+                                                <i class="bi bi-filetype-json me-1"></i>
+                                                Exportar Tareas (JSON)
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="exportData('tasks', 'csv')">
+                                                <i class="bi bi-filetype-csv me-1"></i>
+                                                Exportar Tareas (CSV)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6 class="mb-0">Exportar Datos Extraídos</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <button class="btn btn-outline-primary me-2" onclick="exportData('extracted', 'json')">
+                                                <i class="bi bi-filetype-json me-1"></i>
+                                                Exportar Datos (JSON)
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="exportData('extracted', 'csv')">
+                                                <i class="bi bi-filetype-csv me-1"></i>
+                                                Exportar Datos (CSV)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Configuración -->
+            <div class="section-content" id="configuracion" style="display: none;">
+                <div class="container-fluid p-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div>
+                                    <h4 class="mb-1 text-primary">⚙️ Configuración</h4>
+                                    <p class="mb-0 text-muted">Ajusta las preferencias del sistema</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-gear me-2"></i>
+                                        Esta sección contendrá las opciones de configuración del sistema.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver JSON -->
+    <div class="modal fade" id="jsonModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-code-square me-2"></i>
+                        Datos JSON
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="json-viewer" class="json-viewer"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" onclick="copyJsonToClipboard()">
+                        <i class="bi bi-clipboard me-1"></i>
+                        Copiar JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear nueva tarea -->
+    <div class="modal fade" id="createTaskModal" tabindex="-1" aria-labelledby="createTaskModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createTaskModalLabel">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Crear Nueva Tarea de Scraping
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTaskForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="taskName" class="form-label">Nombre de la Tarea *</label>
+                                    <input type="text" class="form-control" id="taskName" name="taskName" required>
+                                    <div class="form-text">Nombre descriptivo para identificar la tarea</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="taskType" class="form-label">Tipo de Tarea</label>
+                                    <select class="form-select" id="taskType" name="taskType">
+                                        <option value="basic">Básico</option>
+                                        <option value="advanced">Avanzado</option>
+                                        <option value="ecommerce">E-commerce</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taskUrl" class="form-label">URL a Scrapear *</label>
+                            <input type="url" class="form-control" id="taskUrl" name="taskUrl" required>
+                            <div class="form-text">URL completa del sitio web a scrapear</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taskDescription" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="taskDescription" name="taskDescription" rows="2"></textarea>
+                            <div class="form-text">Descripción opcional de lo que hace esta tarea</div>
+                        </div>
+                        
+                        <hr>
+                        <h6>Selectores CSS (Opcional)</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="titleSelector" class="form-label">Selector de Título</label>
+                                    <input type="text" class="form-control" id="titleSelector" name="titleSelector" placeholder="h1, .title">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="descriptionSelector" class="form-label">Selector de Descripción</label>
+                                    <input type="text" class="form-control" id="descriptionSelector" name="descriptionSelector" placeholder=".description, p">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="priceSelector" class="form-label">Selector de Precio</label>
+                                    <input type="text" class="form-control" id="priceSelector" name="priceSelector" placeholder=".price, .cost">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="createTask()">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Crear Tarea
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- JSON Tree Viewer -->
+    <script src="https://cdn.jsdelivr.net/npm/jsoneditor@9.10.4/dist/jsoneditor.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', path='js/dashboard.js') }}"></script>
+</body>
+</html>

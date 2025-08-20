@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Fondo circular -->
+  <circle cx="16" cy="16" r="15" fill="#2563eb" stroke="#1d4ed8" stroke-width="2"/>
+  
+  <!-- Icono de spider/araña para scraping -->
+  <g fill="white">
+    <!-- Cuerpo de la araña -->
+    <ellipse cx="16" cy="16" rx="4" ry="6" fill="white"/>
+    
+    <!-- Patas de la araña -->
+    <line x1="8" y1="10" x2="12" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="8" y1="16" x2="12" y2="16" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="8" y1="22" x2="12" y2="19" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    
+    <line x1="24" y1="10" x2="20" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="24" y1="16" x2="20" y2="16" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="24" y1="22" x2="20" y2="19" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    
+    <!-- Ojos -->
+    <circle cx="14" cy="13" r="1" fill="#2563eb"/>
+    <circle cx="18" cy="13" r="1" fill="#2563eb"/>
+  </g>
+  
+  <!-- Elementos de datos/web -->
+  <g fill="#fbbf24" opacity="0.8">
+    <circle cx="6" cy="6" r="1.5"/>
+    <circle cx="26" cy="6" r="1.5"/>
+    <circle cx="6" cy="26" r="1.5"/>
+    <circle cx="26" cy="26" r="1.5"/>
+  </g>
+</svg>

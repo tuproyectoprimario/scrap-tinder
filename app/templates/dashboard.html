@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Dashboard de Scraping</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/dashboard/favicon.ico">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- JSON Tree Viewer -->
+    <link href="https://cdn.jsdelivr.net/npm/jsoneditor@9.10.4/dist/jsoneditor.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/jsoneditor@9.10.4/dist/jsoneditor.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --info-color: #0891b2;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+        }
+
+        body {
+            background-color: var(--light-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color), var(--info-color));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card.success {
+            border-left-color: var(--success-color);
+        }
+
+        .stat-card.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        .stat-card.info {
+            border-left-color: var(--info-color);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stat-label {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .table th {
+            background-color: var(--dark-color);
+            color: white;
+            border: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            border-color: #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .json-viewer {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .filter-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 8px;
+        }
+
+        .pagination {
+            justify-content: center;
+        }
+
+        /* Estilos específicos para el botón Nueva Tarea */
+        .btn-nueva-tarea {
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+            color: white !important;
+            font-weight: bold !important;
+            font-size: 1.1rem !important;
+            padding: 12px 24px !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3) !important;
+            transition: all 0.3s ease !important;
+            z-index: 1000 !important;
+            position: relative !important;
+            display: inline-block !important;
+            visibility: visible !important;
+        }
+
+        .btn-nueva-tarea:hover {
+            background-color: #218838 !important;
+            border-color: #1e7e34 !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 12px rgba(40, 167, 69, 0.4) !important;
+        }
+
+        .task-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Estilos del Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, #1e3a8a 0%, #1e40af 100%);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .sidebar-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            margin: 4px 0;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            border: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .section-content {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 1050;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 280px;
+                height: 100vh;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .mobile-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+
+            .mobile-overlay.show {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+            }
+
+            .mobile-toggle {
+                display: block !important;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-toggle {
+                display: none;
+            }
+        }
+
+        /* Breadcrumb personalizado */
+        .breadcrumb {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            content: '›';
+            color: #6b7280;
+            font-weight: bold;
+        }
+
+        /* Estilos para el toggle móvil */
+        .mobile-toggle {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-toggle:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        .page-link {
+            border-radius: 6px;
+            margin: 0 2px;
+            border: none;
+            color: var(--primary-color);
+        }
+
+        .page-link:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .refresh-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1050;
+        }
+
+        @media (max-width: 768px) {
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-graph-up-arrow me-2"></i>
+                {{ title }}
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="bi bi-clock me-1"></i>
+                    <span id="last-update">Cargando...</span>
+                </span>
+                <button class="btn btn-outline-light btn-sm" onclick="refreshData()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Actualizar
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Indicador de actualización -->
+    <div class="refresh-indicator">
+        <div class="alert alert-info d-none" id="refresh-alert">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Actualizando datos...
+        </div>
+    </div>
+
+    <!-- Menú lateral de navegación -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h5><i class="bi bi-grid-3x3-gap me-2"></i>Navegación</h5>
+            <button class="btn btn-sm btn-outline-light d-md-none" id="sidebar-toggle">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-section="overview">
+                        <i class="bi bi-speedometer2 me-2"></i>
+                        <span>Resumen General</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="tasks">
+                        <i class="bi bi-list-task me-2"></i>
+                        <span>Gestión de Tareas</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="data">
+                        <i class="bi bi-database me-2"></i>
+                        <span>Datos Extraídos</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="analytics">
+                        <i class="bi bi-graph-up me-2"></i>
+                        <span>Análisis</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="export">
+                        <i class="bi bi-download me-2"></i>
+                        <span>Exportación</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-section="settings">
+                        <i class="bi bi-gear me-2"></i>
+                        <span>Configuración</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Overlay para móviles -->
+    <div class="sidebar-overlay d-md-none" id="sidebar-overlay"></div>
+
+    <!-- Botón para abrir menú en móviles -->
+    <button class="btn btn-primary sidebar-mobile-toggle d-md-none" id="sidebar-mobile-toggle">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="main-content">
+        <div class="container-fluid">
+            <ol class="breadcrumb bg-transparent mb-0 py-2">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page" id="current-section">Resumen General</li>
+            </ol>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="container-fluid py-4">
+            <!-- Sección: Resumen General -->
+            <div class="dashboard-section active" id="section-overview">
+                <!-- Estadísticas principales -->
+                <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="stat-number text-primary" id="total-tasks">0</p>
+                                <p class="stat-label">Total de Tareas</p>
+                            </div>
+                            <i class="bi bi-list-task text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card success">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="stat-number text-success" id="completed-tasks">0</p>
+                                <p class="stat-label">Completadas</p>
+                            </div>
+                            <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card warning">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="stat-number text-warning" id="running-tasks">0</p>
+                                <p class="stat-label">En Ejecución</p>
+                            </div>
+                            <i class="bi bi-play-circle text-warning" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="card stat-card info">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="stat-number text-info" id="extracted-items">0</p>
+                                <p class="stat-label">Datos Extraídos</p>
+                            </div>
+                            <i class="bi bi-database text-info" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                <!-- Gráficos -->
+                <div class="row mb-4">
+                    <div class="col-lg-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-pie-chart me-2"></i>
+                                    Estado de Tareas
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="taskStatusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6 mb-3">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="bi bi-graph-up me-2"></i>
+                                    Tareas por Día
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="tasksTimelineChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Gestión de Tareas -->
+            <div class="dashboard-section" id="section-tasks">
+
+                <!-- Filtros -->
+                <div class="filter-section mb-4">
+                    <h5 class="mb-3">
+                        <i class="bi bi-funnel me-2"></i>
+                        Filtros
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <label for="filter-status" class="form-label">Estado</label>
+                            <select class="form-select" id="filter-status">
+                                <option value="">Todos</option>
+                                <option value="pending">Pendiente</option>
+                                <option value="running">En Ejecución</option>
+                                <option value="completed">Completado</option>
+                                <option value="failed">Fallido</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label for="filter-date-from" class="form-label">Desde</label>
+                            <input type="date" class="form-control" id="filter-date-from">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label for="filter-date-to" class="form-label">Hasta</label>
+                            <input type="date" class="form-control" id="filter-date-to">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label for="filter-url" class="form-label">URL</label>
+                            <input type="text" class="form-control" id="filter-url" placeholder="Filtrar por URL...">
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <button class="btn btn-primary me-2" onclick="applyFilters()">
+                                <i class="bi bi-search me-1"></i>
+                                Aplicar Filtros
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenido de Tareas -->
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Header mejorado para crear nueva tarea -->
+                        <div class="task-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h4 class="mb-1 text-primary">📋 Gestión de Tareas de Scraping</h4>
+                                    <p class="mb-0 text-muted">Crea, ejecuta y monitorea tus tareas de web scraping</p>
+                                </div>
+                                <button class="btn btn-nueva-tarea" data-bs-toggle="modal" data-bs-target="#createTaskModal">
+                                    <i class="bi bi-plus-circle me-2"></i>
+                                    ➕ NUEVA TAREA
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="loading" id="tasks-loading">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2">Cargando tareas...</p>
+                        </div>
+                        
+                        <div class="table-container">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" id="tasks-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Estado</th>
+                                            <th>URL</th>
+                                            <th>Creado</th>
+                                            <th>Actualizado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tasks-tbody">
+                                        <!-- Contenido dinámico -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Paginación -->
+                        <nav aria-label="Paginación de tareas" class="mt-3">
+                            <ul class="pagination" id="tasks-pagination">
+                                <!-- Contenido dinámico -->
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Datos Extraídos -->
+            <div class="section-content" id="datos-extraidos" style="display: none;">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="mb-1 text-primary">💾 Datos Extraídos</h4>
+                                <p class="mb-0 text-muted">Visualiza y gestiona los datos obtenidos del web scraping</p>
+                            </div>
+                        </div>
+                        
+                        <div class="loading" id="data-loading">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <p class="mt-2">Cargando datos extraídos...</p>
+                        </div>
+                        
+                        <div class="table-container">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0" id="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Tarea</th>
+                                            <th>URL</th>
+                                            <th>Tipo</th>
+                                            <th>Descripción</th>
+                                            <th>Extraído</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="data-tbody">
+                                        <!-- Contenido dinámico -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Paginación -->
+                        <nav aria-label="Paginación de datos" class="mt-3">
+                            <ul class="pagination" id="data-pagination">
+                                <!-- Contenido dinámico -->
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Análisis -->
+            <div class="section-content" id="analisis" style="display: none;">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="mb-1 text-primary">📊 Análisis y Reportes</h4>
+                                <p class="mb-0 text-muted">Visualiza estadísticas y tendencias de tus datos</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Aquí irían los gráficos y análisis adicionales -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Esta sección contendrá análisis avanzados y reportes personalizados.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Exportación -->
+            <div class="section-content" id="exportacion" style="display: none;">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="mb-1 text-primary">📤 Exportación de Datos</h4>
+                                <p class="mb-0 text-muted">Exporta tus datos en diferentes formatos</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">📊 Exportar Tareas</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted">Exportar información de tareas en diferentes formatos</p>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-primary" onclick="exportData('tasks', 'json')">
+                                                <i class="bi bi-filetype-json me-1"></i>
+                                                Exportar Tareas (JSON)
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="exportData('tasks', 'csv')">
+                                                <i class="bi bi-filetype-csv me-1"></i>
+                                                Exportar Tareas (CSV)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">💾 Exportar Datos Extraídos</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted">Exportar datos extraídos en diferentes formatos</p>
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-primary" onclick="exportData('extracted', 'json')">
+                                                <i class="bi bi-filetype-json me-1"></i>
+                                                Exportar Datos (JSON)
+                                            </button>
+                                            <button class="btn btn-outline-success" onclick="exportData('extracted', 'csv')">
+                                                <i class="bi bi-filetype-csv me-1"></i>
+                                                Exportar Datos (CSV)
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sección de Configuración -->
+            <div class="section-content" id="configuracion" style="display: none;">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="mb-1 text-primary">⚙️ Configuración</h4>
+                                <p class="mb-0 text-muted">Ajusta las preferencias del sistema</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-gear me-2"></i>
+                                    Esta sección contendrá las opciones de configuración del sistema.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver JSON -->
+    <div class="modal fade" id="jsonModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-code-square me-2"></i>
+                        Datos JSON
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="json-viewer" class="json-viewer"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" onclick="copyJsonToClipboard()">
+                        <i class="bi bi-clipboard me-1"></i>
+                        Copiar JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let currentJsonData = null;
+        let jsonEditor = null;
+        let taskStatusChart = null;
+        let tasksTimelineChart = null;
+        let currentPage = 1;
+        let currentDataPage = 1;
+        const itemsPerPage = 10;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadDashboardData();
+            initializeNavigation();
+            
+            // Auto-refresh cada 30 segundos
+            setInterval(loadDashboardData, 30000);
+            
+            // Configurar fecha por defecto (últimos 7 días)
+            const today = new Date();
+            const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+            document.getElementById('filter-date-from').value = weekAgo.toISOString().split('T')[0];
+            document.getElementById('filter-date-to').value = today.toISOString().split('T')[0];
+        });
+
+        // Inicializar navegación del menú
+        function initializeNavigation() {
+            // Agregar event listeners a los enlaces del menú
+            const menuLinks = document.querySelectorAll('.sidebar-nav a[data-section]');
+            menuLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    showSection(sectionId);
+                    updateActiveMenuItem(this);
+                    updateBreadcrumb(this.textContent.trim());
+                });
+            });
+
+            // Manejar toggle del sidebar en móvil
+            const mobileToggle = document.getElementById('mobile-sidebar-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('show');
+                    overlay.classList.toggle('show');
+                });
+            }
+
+            if (overlay) {
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                });
+            }
+
+            // Mostrar la sección por defecto (resumen general)
+            showSection('resumen-general');
+        }
+
+        // Mostrar sección específica
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            const allSections = document.querySelectorAll('.section-content');
+            allSections.forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Mostrar la sección seleccionada
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.style.display = 'block';
+            }
+
+            // Cargar datos específicos según la sección
+            switch(sectionId) {
+                case 'datos-extraidos':
+                    loadExtractedData();
+                    break;
+                case 'gestion-tareas':
+                    loadTasks();
+                    break;
+                case 'resumen-general':
+                    loadDashboardData();
+                    break;
+            }
+        }
+
+        // Actualizar elemento activo del menú
+        function updateActiveMenuItem(activeLink) {
+            // Remover clase active de todos los enlaces
+            const allLinks = document.querySelectorAll('.sidebar-nav a');
+            allLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Agregar clase active al enlace seleccionado
+            activeLink.classList.add('active');
+        }
+
+        // Actualizar breadcrumb
+        function updateBreadcrumb(sectionName) {
+            const breadcrumbCurrent = document.querySelector('.breadcrumb-item.active');
+            if (breadcrumbCurrent) {
+                breadcrumbCurrent.textContent = sectionName;
+            }
+        }
+
+        // Inicializar gráficos
+        function initializeCharts() {
+            // Gráfico de estado de tareas
+            const taskStatusCtx = document.getElementById('taskStatusChart').getContext('2d');
+            taskStatusChart = new Chart(taskStatusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completadas', 'En Ejecución', 'Pendientes', 'Fallidas'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            'var(--success-color)',
+                            'var(--warning-color)',
+                            'var(--info-color)',
+                            'var(--danger-color)'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de línea temporal
+            const tasksTimelineCtx = document.getElementById('tasksTimelineChart').getContext('2d');
+            tasksTimelineChart = new Chart(tasksTimelineCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Tareas Creadas',
+                        data: [],
+                        borderColor: 'var(--primary-color)',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Cargar datos del dashboard
+        async function loadDashboardData() {
+            try {
+                showRefreshIndicator();
+                
+                // Cargar estadísticas
+                const statsResponse = await fetch('/dashboard/api/stats');
+                const stats = await statsResponse.json();
+                updateStatistics(stats);
+                updateCharts(stats);
+                
+                // Cargar tareas
+                await loadTasks();
+                
+                // Cargar datos extraídos
+                await loadExtractedData();
+                
+                updateLastUpdateTime();
+                
+            } catch (error) {
+                console.error('Error cargando datos del dashboard:', error);
+                showAlert('Error cargando datos del dashboard', 'danger');
+            } finally {
+                hideRefreshIndicator();
+            }
+        }
+
+        // Actualizar estadísticas
+        function updateStatistics(stats) {
+            document.getElementById('total-tasks').textContent = stats.total_tasks || 0;
+            document.getElementById('completed-tasks').textContent = stats.completed_tasks || 0;
+            document.getElementById('running-tasks').textContent = stats.running_tasks || 0;
+            document.getElementById('extracted-items').textContent = stats.extracted_items || 0;
+        }
+
+        // Actualizar gráficos
+        function updateCharts(stats) {
+            // Actualizar gráfico de estado
+            taskStatusChart.data.datasets[0].data = [
+                stats.completed_tasks || 0,
+                stats.running_tasks || 0,
+                stats.pending_tasks || 0,
+                stats.failed_tasks || 0
+            ];
+            taskStatusChart.update();
+
+            // Actualizar gráfico de línea temporal
+            if (stats.tasks_by_day) {
+                tasksTimelineChart.data.labels = stats.tasks_by_day.map(item => item.date);
+                tasksTimelineChart.data.datasets[0].data = stats.tasks_by_day.map(item => item.count);
+                tasksTimelineChart.update();
+            }
+        }
+
+        // Cargar tareas
+        async function loadTasks(page = 1) {
+            try {
+                document.getElementById('tasks-loading').style.display = 'block';
+                
+                const params = new URLSearchParams({
+                    page: page,
+                    page_size: itemsPerPage
+                });
+                
+                // Aplicar filtros
+                const status = document.getElementById('filter-status').value;
+                const dateFrom = document.getElementById('filter-date-from').value;
+                const dateTo = document.getElementById('filter-date-to').value;
+                const url = document.getElementById('filter-url').value;
+                
+                if (status) params.append('status', status);
+                if (dateFrom) params.append('date_from', dateFrom);
+                if (dateTo) params.append('date_to', dateTo);
+                if (url) params.append('url', url);
+                
+                const response = await fetch(`/dashboard/api/tasks?${params}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Validar que data.data sea un array
+                const tasks = Array.isArray(data.data) ? data.data : [];
+                renderTasksTable(tasks);
+                renderPagination('tasks-pagination', data.total || 0, page, loadTasks);
+                currentPage = page;
+                
+            } catch (error) {
+                console.error('Error cargando tareas:', error);
+                showAlert('Error cargando tareas', 'danger');
+            } finally {
+                document.getElementById('tasks-loading').style.display = 'none';
+            }
+        }
+
+        // Renderizar tabla de tareas
+        function renderTasksTable(tasks) {
+            const tbody = document.getElementById('tasks-tbody');
+            tbody.innerHTML = '';
+            
+            if (tasks.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox display-4"></i>
+                            <p class="mt-2">No se encontraron tareas</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tasks.forEach(task => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><code>${task.id}</code></td>
+                    <td>${task.name || 'Sin nombre'}</td>
+                    <td>${getStatusBadge(task.status)}</td>
+                    <td>
+                        <a href="${task.url}" target="_blank" class="text-decoration-none">
+                            ${truncateText(task.url, 40)}
+                            <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </td>
+                    <td>${formatDate(task.created_at)}</td>
+                    <td>${formatDate(task.updated_at)}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            ${task.status === 'pending' ? `
+                                <button class="btn btn-outline-success" onclick="startTask('${task.id}')" title="Iniciar tarea">
+                                    <i class="bi bi-play-fill"></i>
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-outline-primary" onclick="viewTaskDetails('${task.id}')" title="Ver detalles">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-info" onclick="viewTaskResults('${task.id}')" title="Ver resultados">
+                                <i class="bi bi-file-text"></i>
+                            </button>
+                            ${task.status !== 'running' ? `
+                                <button class="btn btn-outline-danger" onclick="deleteTask('${task.id}')" title="Eliminar">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Cargar datos extraídos
+        async function loadExtractedData(page = 1) {
+            try {
+                document.getElementById('data-loading').style.display = 'block';
+                
+                const params = new URLSearchParams({
+                    page: page,
+                    page_size: itemsPerPage
+                });
+                
+                // Aplicar filtros
+                const dateFrom = document.getElementById('filter-date-from').value;
+                const dateTo = document.getElementById('filter-date-to').value;
+                const url = document.getElementById('filter-url').value;
+                
+                if (dateFrom) params.append('date_from', dateFrom);
+                if (dateTo) params.append('date_to', dateTo);
+                if (url) params.append('url', url);
+                
+                const response = await fetch(`/dashboard/api/extracted-data?${params}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Validar que data.data sea un array
+                const items = Array.isArray(data.data) ? data.data : [];
+                renderDataTable(items);
+                renderPagination('data-pagination', data.total || 0, page, loadExtractedData);
+                currentDataPage = page;
+                
+            } catch (error) {
+                console.error('Error cargando datos extraídos:', error);
+                showAlert('Error cargando datos extraídos', 'danger');
+            } finally {
+                document.getElementById('data-loading').style.display = 'none';
+            }
+        }
+
+        // Renderizar tabla de datos
+        function renderDataTable(items) {
+            const tbody = document.getElementById('data-tbody');
+            tbody.innerHTML = '';
+            
+            if (items.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-database display-4"></i>
+                            <p class="mt-2">No se encontraron datos extraídos</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            items.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><code>${item.id}</code></td>
+                    <td><code>${item.task_id}</code></td>
+                    <td>
+                        <a href="${item.url}" target="_blank" class="text-decoration-none">
+                            ${truncateText(item.url, 30)}
+                            <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </td>
+                    <td><span class="badge bg-secondary">${item.data_type || 'N/A'}</span></td>
+                    <td>${item.description || 'Sin descripción'}</td>
+                    <td>${formatDate(item.extracted_at)}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="viewJsonData('${item.id}')" title="Ver JSON">
+                                <i class="bi bi-code-square"></i>
+                            </button>
+                            <button class="btn btn-outline-success" onclick="downloadItem('${item.id}')" title="Descargar">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Renderizar paginación
+        function renderPagination(containerId, total, currentPage, loadFunction) {
+            const container = document.getElementById(containerId);
+            const totalPages = Math.ceil(total / itemsPerPage);
+            
+            if (totalPages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            
+            // Botón anterior
+            html += `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="event.preventDefault(); ${loadFunction.name}(${currentPage - 1})">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+            `;
+            
+            // Páginas
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (startPage > 1) {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="event.preventDefault(); ${loadFunction.name}(1)">1</a></li>`;
+                if (startPage > 2) {
+                    html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                html += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="event.preventDefault(); ${loadFunction.name}(${i})">${i}</a>
+                    </li>
+                `;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    html += `<li class="page-item disabled"><span class="page-link">...</span></li>`;
+                }
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="event.preventDefault(); ${loadFunction.name}(${totalPages})">${totalPages}</a></li>`;
+            }
+            
+            // Botón siguiente
+            html += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="event.preventDefault(); ${loadFunction.name}(${currentPage + 1})">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // Funciones de utilidad
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': '<span class="badge bg-secondary">Pendiente</span>',
+                'running': '<span class="badge bg-warning">En Ejecución</span>',
+                'completed': '<span class="badge bg-success">Completado</span>',
+                'failed': '<span class="badge bg-danger">Fallido</span>'
+            };
+            return badges[status] || '<span class="badge bg-secondary">Desconocido</span>';
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'N/A';
+            const date = new Date(dateString);
+            return date.toLocaleString('es-ES', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function truncateText(text, maxLength) {
+            if (!text) return 'N/A';
+            return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+        }
+
+        function updateLastUpdateTime() {
+            const now = new Date();
+            document.getElementById('last-update').textContent = now.toLocaleTimeString('es-ES');
+        }
+
+        function showRefreshIndicator() {
+            document.getElementById('refresh-alert').classList.remove('d-none');
+        }
+
+        function hideRefreshIndicator() {
+            document.getElementById('refresh-alert').classList.add('d-none');
+        }
+
+        function showAlert(message, type = 'info') {
+            // Implementar sistema de alertas
+            console.log(`${type.toUpperCase()}: ${message}`);
+        }
+
+        // Funciones de interacción
+        function refreshData() {
+            loadDashboardData();
+        }
+
+        function applyFilters() {
+            currentPage = 1;
+            currentDataPage = 1;
+            loadTasks(1);
+            loadExtractedData(1);
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-date-from').value = '';
+            document.getElementById('filter-date-to').value = '';
+            document.getElementById('filter-url').value = '';
+            applyFilters();
+        }
+
+        async function viewTaskDetails(taskId) {
+            try {
+                const response = await fetch(`/dashboard/api/tasks/${taskId}/status`);
+                const task = await response.json();
+                
+                currentJsonData = task;
+                showJsonModal('Detalles de la Tarea');
+                
+            } catch (error) {
+                console.error('Error obteniendo detalles de la tarea:', error);
+                showAlert('Error obteniendo detalles de la tarea', 'danger');
+            }
+        }
+
+        async function viewTaskResults(taskId) {
+            try {
+                const response = await fetch(`/dashboard/api/tasks/${taskId}/results`);
+                const results = await response.json();
+                
+                currentJsonData = results;
+                showJsonModal('Resultados de la Tarea');
+                
+            } catch (error) {
+                console.error('Error obteniendo resultados de la tarea:', error);
+                showAlert('Error obteniendo resultados de la tarea', 'danger');
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('¿Estás seguro de que quieres eliminar esta tarea?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/dashboard/api/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    showAlert('Tarea eliminada correctamente', 'success');
+                    loadTasks(currentPage);
+                    loadDashboardData();
+                } else {
+                    throw new Error('Error eliminando la tarea');
+                }
+                
+            } catch (error) {
+                console.error('Error eliminando tarea:', error);
+                showAlert('Error eliminando la tarea', 'danger');
+            }
+        }
+
+        async function viewJsonData(itemId) {
+            try {
+                const response = await fetch(`/dashboard/api/extracted-data/${itemId}`);
+                const item = await response.json();
+                
+                currentJsonData = item.data;
+                showJsonModal('Datos Extraídos');
+                
+            } catch (error) {
+                console.error('Error obteniendo datos JSON:', error);
+                showAlert('Error obteniendo datos JSON', 'danger');
+            }
+        }
+
+        function showJsonModal(title) {
+            document.querySelector('#jsonModal .modal-title').innerHTML = `
+                <i class="bi bi-code-square me-2"></i>
+                ${title}
+            `;
+            
+            // Inicializar editor JSON
+            const container = document.getElementById('json-viewer');
+            container.innerHTML = '';
+            
+            const options = {
+                mode: 'view',
+                modes: ['view', 'tree'],
+                search: true,
+                navigationBar: false
+            };
+            
+            jsonEditor = new JSONEditor(container, options);
+            jsonEditor.set(currentJsonData);
+            
+            const modal = new bootstrap.Modal(document.getElementById('jsonModal'));
+            modal.show();
+        }
+
+        function copyJsonToClipboard() {
+            if (currentJsonData) {
+                navigator.clipboard.writeText(JSON.stringify(currentJsonData, null, 2))
+                    .then(() => showAlert('JSON copiado al portapapeles', 'success'))
+                    .catch(() => showAlert('Error copiando JSON', 'danger'));
+            }
+        }
+
+        async function downloadItem(itemId) {
+            try {
+                const response = await fetch(`/dashboard/api/extracted-data/${itemId}`);
+                const item = await response.json();
+                
+                const dataStr = JSON.stringify(item.data, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `extracted_data_${itemId}.json`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                
+            } catch (error) {
+                console.error('Error descargando datos:', error);
+                showAlert('Error descargando datos', 'danger');
+            }
+        }
+
+        async function exportData(type, format) {
+            try {
+                const response = await fetch(`/dashboard/api/export?type=${type}&format=${format}`);
+                
+                if (!response.ok) {
+                    throw new Error('Error exportando datos');
+                }
+                
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${type}_export.${format}`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                showAlert('Datos exportados correctamente', 'success');
+                
+            } catch (error) {
+                console.error('Error exportando datos:', error);
+                showAlert('Error exportando datos', 'danger');
+            }
+        }
+
+        // Función para crear nueva tarea
+        async function createTask() {
+            try {
+                const form = document.getElementById('createTaskForm');
+                const formData = new FormData(form);
+                
+                const taskData = {
+                    name: formData.get('taskName'),
+                    url: formData.get('taskUrl'),
+                    task_type: formData.get('taskType'),
+                    description: formData.get('taskDescription'),
+                    selectors: {
+                        title: formData.get('titleSelector') || '',
+                        description: formData.get('descriptionSelector') || '',
+                        price: formData.get('priceSelector') || ''
+                    }
+                };
+                
+                const response = await fetch('/dashboard/api/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(taskData)
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error creando la tarea');
+                }
+                
+                const result = await response.json();
+                
+                // Cerrar modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('createTaskModal'));
+                modal.hide();
+                
+                // Limpiar formulario
+                form.reset();
+                
+                // Mostrar mensaje de éxito
+                showAlert(`Tarea "${result.name}" creada exitosamente`, 'success');
+                
+                // Recargar lista de tareas
+                await loadTasks();
+                
+            } catch (error) {
+                console.error('Error creando tarea:', error);
+                showAlert(error.message || 'Error creando la tarea', 'danger');
+            }
+        }
+
+        // Función para iniciar tarea
+        async function startTask(taskId) {
+            try {
+                const response = await fetch(`/dashboard/api/tasks/${taskId}/start`, {
+                    method: 'POST'
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error iniciando la tarea');
+                }
+                
+                const result = await response.json();
+                showAlert(result.message, 'success');
+                
+                // Recargar lista de tareas
+                await loadTasks();
+                
+            } catch (error) {
+                console.error('Error iniciando tarea:', error);
+                showAlert(error.message || 'Error iniciando la tarea', 'danger');
+            }
+        }
+    </script>
+
+    <!-- Modal para crear nueva tarea -->
+    <div class="modal fade" id="createTaskModal" tabindex="-1" aria-labelledby="createTaskModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createTaskModalLabel">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Crear Nueva Tarea de Scraping
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTaskForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="taskName" class="form-label">Nombre de la Tarea *</label>
+                                    <input type="text" class="form-control" id="taskName" name="taskName" required>
+                                    <div class="form-text">Nombre descriptivo para identificar la tarea</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="taskType" class="form-label">Tipo de Tarea</label>
+                                    <select class="form-select" id="taskType" name="taskType">
+                                        <option value="basic">Básico</option>
+                                        <option value="advanced">Avanzado</option>
+                                        <option value="ecommerce">E-commerce</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taskUrl" class="form-label">URL a Scrapear *</label>
+                            <input type="url" class="form-control" id="taskUrl" name="taskUrl" required>
+                            <div class="form-text">URL completa del sitio web a scrapear</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="taskDescription" class="form-label">Descripción</label>
+                            <textarea class="form-control" id="taskDescription" name="taskDescription" rows="2"></textarea>
+                            <div class="form-text">Descripción opcional de lo que hace esta tarea</div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">Selectores CSS (Opcional)</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="titleSelector" class="form-label">Selector de Título</label>
+                                            <input type="text" class="form-control" id="titleSelector" name="titleSelector" placeholder="h1, .title">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="descriptionSelector" class="form-label">Selector de Descripción</label>
+                                            <input type="text" class="form-control" id="descriptionSelector" name="descriptionSelector" placeholder=".description, p">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="priceSelector" class="form-label">Selector de Precio</label>
+                                            <input type="text" class="form-control" id="priceSelector" name="priceSelector" placeholder=".price, .cost">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="createTask()">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Crear Tarea
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
